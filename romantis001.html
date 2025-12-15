@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love You ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Reset dan Font */
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif; 
+    }
+
+    /* Perbaikan Responsivitas Body */
+    body {
+      margin: 0;
+      min-height: 100vh; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f7; 
+      overflow-x: hidden; 
+      padding: 20px;
+    }
+
+    .container {
+      text-align: center;
+      position: relative;
+      width: 100%;
+      max-width: 600px; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh; 
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #424242; 
+      margin-bottom: 40px;
+      font-weight: 700;
+      padding: 0 10px; 
+    }
+
+    .buttons {
+      position: relative;
+      width: 100%;
+      height: 250px; /* Dipertahankan untuk area lari */
+      display: flex;
+      flex-direction: column; /* Default: Vertikal untuk HP */
+      align-items: center;
+      justify-content: center;
+      gap: 20px; 
+    }
+    
+    /* Tombol-tombol dibuat fleksibel untuk HP */
+    #yesBtn, #noBtn {
+      border: none;
+      padding: 16px 24px; 
+      font-size: 1.1rem; 
+      border-radius: 50px; 
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative; /* Penting: Tetap Relatif di awal */
+      font-weight: 700;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 80%; /* Lebar HP */
+      max-width: 300px; 
+      margin: 0; 
+    }
+
+    #yesBtn {
+      background-color: #e91e63;
+      color: white;
+      z-index: 2;
+      transition: all 0.4s ease, transform 0.2s ease-out; 
+    }
+
+    #noBtn {
+      background-color: #ffffff;
+      color: #424242; 
+      border: 2px solid #e91e63; 
+      z-index: 1;
+      transition: all 0.4s ease, transform 0.2s ease-out; 
+    }
+
+    /* Style untuk tombol NO saat 'lari' */
+    #noBtn[style*="position: absolute"] {
+        width: auto; /* Kembalikan lebar ke auto saat posisi absolut */
+        padding: 18px 30px; 
+    }
+
+    /* MEDIA QUERY untuk LAYAR BESAR (Desktop/Tablet) */
+    @media (min-width: 768px) {
+        .buttons {
+            flex-direction: row; /* Kembali ke horizontal */
+            gap: 40px; 
+            height: 200px;
+        }
+        #yesBtn, #noBtn {
+            width: auto; /* Lebar tombol kembali normal */
+            font-size: 1.2rem;
+            padding: 18px 30px;
+        }
+    }
+    
+    /* Style tombol YES yang mendominasi (Skala dari kode Anda: 50) */
+    .dominant-yes {
+        transform: scale(30) !important; 
+        z-index: 99; 
+        transition: all 0.6s ease-in-out;
+        
+        font-size: 0.5rem; 
+        
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform-origin: 50% 50%; 
+        margin: 0; 
+        padding: 0; 
+
+        box-shadow: 0 0 50px rgba(233, 30, 99, 0.8), 0 0 100px rgba(233, 30, 99, 0.5); 
+    }
+    
+    .more-love-message {
+        font-size: 2.5rem; 
+        color: #e91e63; 
+        text-shadow: 2px 2px 12px rgba(0,0,0,0.1);
+        font-weight: 700;
+        background: #f5f5f7; 
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-image: linear-gradient(135deg, #e91e63, #ff8a80); 
+        text-align: center; 
+        padding: 0 20px; 
+    }
+
+    /* MEDIA QUERY untuk ukuran font yang lebih kecil di HP */
+    @media (max-width: 480px) {
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+        .more-love-message {
+            font-size: 1.8rem;
+        }
+    }
+    
+    /* Hover effect */
+    #yesBtn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 12px rgba(233, 30, 99, 0.3);
+    }
+    #noBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="question">Do you Love me ? ❤️</h1>
+
+    <div class="buttons" id="buttonArea">
+      <button id="yesBtn">YESS, LOVE YOU TOO</button>
+      <button id="noBtn">No, i hate you</button>
+    </div>
+  </div>
+
+  <script>
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const question = document.getElementById('question');
+  const area = document.getElementById('buttonArea');
+  
+  let scale = 1;
+  let yesClicked = false;
+  
+  const DOMINANT_SCALE_THRESHOLD = 20; 
+
+  function showMoreLoveMessage() {
+      document.body.innerHTML = `
+          <div style="
+              width:100vw;
+              height:100vh;
+              display:flex;
+              flex-direction: column;
+              align-items:center;
+              justify-content:center;
+              background: #f5f5f7; 
+              font-family:'Poppins', sans-serif;
+              padding: 20px;
+              text-align: center;
+          ">
+             
+              <h1 class="more-love-message">Loppp youu MOREE ❤️❤️❤️</h1>
+          </div>
+      `;
+  }
+
+  // FITUR: Tombol YES selalu bisa diklik
+  yesBtn.addEventListener('click', () => {
+    showMoreLoveMessage(); 
+  });
+
+  // FUNGSI PENTING: Perbaikan logika posisi tombol lari (Tombol NO)
+  function getSafePosition() {
+    const areaRect = area.getBoundingClientRect(); // Posisi dan dimensi container 'buttons'
+    const noRect = noBtn.getBoundingClientRect(); // Posisi dan dimensi tombol NO
+    
+    // Dimensi yang tersedia untuk pergerakan, dikurangi lebar tombol NO
+    const areaWidth = areaRect.width - noRect.width; 
+    const areaHeight = areaRect.height - noRect.height;
+    
+    let x, y, safe = false;
+    const minDistance = 100; // PENTING: Nilai dikurangi agar tombol lebih lincah
+    let attempts = 0;
+    const maxAttempts = 50;
+
+    // Hitung posisi tengah container 'buttons' (tempat YES awalnya berada)
+    // Kita asumsikan YES berada di pusat area ini sebelum membesar
+    const yesCenterX = areaRect.width / 2;
+    const yesCenterY = areaRect.height / 2;
+
+    while (!safe && attempts < maxAttempts) {
+      // Menghasilkan posisi acak di dalam batas area
+      x = Math.random() * areaWidth;
+      y = Math.random() * areaHeight;
+
+      // Hitung posisi tengah NO pada posisi acak
+      const noCenterX = x + noRect.width / 2;
+      const noCenterY = y + noRect.height / 2;
+
+      // Cek jarak antara tengah tombol NO dan tengah (asli) tombol YES
+      const distance = Math.hypot(noCenterX - yesCenterX, noCenterY - yesCenterY);
+      
+      if (distance > minDistance) {
+        safe = true;
+      }
+      attempts++;
+    }
+    
+    // Pastikan posisi tidak negatif dan tidak melebihi batas area
+    x = Math.max(0, Math.min(x, areaRect.width - noRect.width));
+    y = Math.max(0, Math.min(y, areaRect.height - noRect.height));
+
+    return { x, y };
+  }
+
+  noBtn.addEventListener('click', () => {
+    yesClicked = true; 
+
+    if (yesBtn.classList.contains('dominant-yes')) {
+        noBtn.animate([
+            { transform: 'translate(0, 0)' },
+            { transform: 'translate(-5px, 3px)' },
+            { transform: 'translate(5px, -3px)' },
+            { transform: 'translate(0, 0)' }
+        ], { duration: 300 });
+        return;
+    }
+
+    // Tombol YES membesar 
+    scale += 1.0; 
+    yesBtn.style.transform = `scale(${scale})`;
+
+    if (scale >= DOMINANT_SCALE_THRESHOLD) {
+      noBtn.style.display = 'none'; 
+      yesBtn.classList.add('dominant-yes');
+      yesBtn.innerText = '❤️❤️❤️❤️';
+      question.style.display = 'none'; 
+      return;
+    }
+
+    // Aksi lari-lari
+    noBtn.style.position = 'absolute';
+    const pos = getSafePosition();
+    noBtn.style.left = pos.x + 'px';
+    noBtn.style.top = pos.y + 'px';
+
+    // Efek malu-malu (getar kecil)
+    noBtn.animate([
+      { transform: 'translate(0, 0)' },
+      { transform: 'translate(-5px, 3px)' },
+      { transform: 'translate(5px, -3px)' },
+      { transform: 'translate(0, 0)' }
+    ], { duration: 300 });
+
+    yesBtn.style.zIndex = 1;
+    noBtn.style.zIndex = 2;
+  });
+</script>
+</body>
+</html>
